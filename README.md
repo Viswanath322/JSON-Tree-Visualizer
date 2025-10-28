@@ -42,3 +42,4 @@ An interactive web app to explore JSON as a tree. Paste JSON, visualize it as co
 
 ### Notes
 - Export is cropped to content; if nodes are off‑screen, click Visualize again to refit, then export.
+"# JSON-Tree-Visualizer" 
