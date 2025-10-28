@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JSON Tree Visualizer</title>
+    <link rel="icon" type="image/svg+xml" href="/logo-tree.svg" />
+    <style>
+      :root{--bg:#0f172a;--panel:#111827;--text:#e5e7eb;--muted:#9ca3af;--border:#374151}
+      .light{--bg:#f9fafb;--panel:#ffffff;--text:#111827;--muted:#6b7280;--border:#e5e7eb}
+      html,body,#root{height:100%}
+      body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,Apple Color Emoji,Segoe UI Emoji}
+      .app{display:flex;flex-direction:column;height:100%}
+      .header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--panel)}
+      .toolbar{display:flex;gap:8px;align-items:center}
+      .btn{background:#1f2937;color:#e5e7eb;border:1px solid var(--border);padding:6px 10px;border-radius:6px;cursor:pointer}
+      .btn:hover{filter:brightness(1.1)}
+      .toggle{position:relative;width:44px;height:24px;background:#374151;border-radius:999px;border:1px solid var(--border);cursor:pointer;display:inline-block}
+      .toggle input{display:none}
+      .toggle .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:left .2s ease}
+      .light .toggle{background:#e5e7eb}
+      .toggle input:checked + .knob{left:22px}
+      .content{display:grid;grid-template-columns:380px 1fr;gap:10px;flex:1;min-height:0}
+      .panel{background:var(--panel);border-right:1px solid var(--border);padding:10px;overflow:auto}
+      .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+      .input, textarea{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px}
+      .input.light, textarea.light{background:#ffffff;color:#111827}
+      .error{color:#fca5a5;font-size:12px}
+      .status{color:var(--muted);font-size:12px}
+      .flow{height:100%;}
+      /* Hide overlays during export */
+      .exporting .react-flow__minimap, .exporting .react-flow__controls{display:none !important}
+    </style>
+    <link rel="stylesheet" href="https://unpkg.com/reactflow/dist/style.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.jsx"></script>
+  </body>
+  </html>
