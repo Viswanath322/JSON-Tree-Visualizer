@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { APP_TITLE, SAMPLE_JSON } from "./constants.js";
 import JsonInput from "./components/JsonInput.jsx";
 import TreeView from "./components/TreeView.jsx";
@@ -6,20 +6,21 @@ import TreeView from "./components/TreeView.jsx";
 export default function App({ theme, setTheme }) {
   const treeRef = useRef(null);
   const [jsonText, setJsonText] = useState(JSON.stringify(SAMPLE_JSON, null, 2));
+  const [visualizedJson, setVisualizedJson] = useState(null);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [showPaths, setShowPaths] = useState(true);
-  const parsed = useMemo(() => {
+
+  const onVisualize = () => {
     try {
+      const parsed = JSON.parse(jsonText);
+      setVisualizedJson(parsed);
       setError(null);
-      return JSON.parse(jsonText);
     } catch (e) {
       setError(e?.message || "Invalid JSON");
-      return null;
+      setVisualizedJson(null);
     }
-  }, [jsonText]);
-
-  const onVisualize = () => setJsonText((t) => t);
+  };
 
   return (
     <div className="app">
@@ -51,7 +52,7 @@ export default function App({ theme, setTheme }) {
           </div>
         </div>
         <div>
-          <TreeView json={parsed} search={search} showPaths={showPaths} ref={treeRef} />
+          <TreeView json={visualizedJson} search={search} showPaths={showPaths} ref={treeRef} />
         </div>
       </div>
     </div>

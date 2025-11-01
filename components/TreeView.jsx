@@ -1,5 +1,5 @@
-import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
-import ReactFlow, { Background, Controls, ReactFlowProvider, useReactFlow } from "reactflow";
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import ReactFlow, { Background, Controls, ControlButton, ReactFlowProvider, useReactFlow } from "reactflow";
 import { useJsonTree } from "../hooks/useJsonTree.js";
 import CustomNode from "./CustomNode.jsx";
 import * as htmlToImage from "html-to-image";
@@ -20,6 +20,50 @@ function Inner({ json, search, showPaths }, ref) {
   useEffect(() => {
     if (matchedNode) setCenter(matchedNode.position.x, matchedNode.position.y, { zoom: 1.3, duration: 400 });
   }, [matchedNode, setCenter]);
+
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const toggleFullscreen = () => {
+    if (!flowRef.current) return;
+    const elem = flowRef.current;
+    
+    // Cross-browser fullscreen API
+    const requestFullscreen = elem.requestFullscreen || elem.webkitRequestFullscreen || elem.mozRequestFullScreen || elem.msRequestFullscreen;
+    const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+    const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+    
+    if (!fullscreenElement) {
+      if (requestFullscreen) {
+        requestFullscreen.call(elem).catch((err) => {
+          console.error('Fullscreen failed', err);
+          alert('Fullscreen not available. Please check browser permissions.');
+        });
+      } else {
+        alert('Fullscreen is not supported in this browser.');
+      }
+    } else {
+      if (exitFullscreen) {
+        exitFullscreen.call(document);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const handler = () => {
+      const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      setIsFullscreen(!!fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handler);
+    document.addEventListener('webkitfullscreenchange', handler);
+    document.addEventListener('mozfullscreenchange', handler);
+    document.addEventListener('MSFullscreenChange', handler);
+    return () => {
+      document.removeEventListener('fullscreenchange', handler);
+      document.removeEventListener('webkitfullscreenchange', handler);
+      document.removeEventListener('mozfullscreenchange', handler);
+      document.removeEventListener('MSFullscreenChange', handler);
+    };
+  }, []);
 
   const downloadPng = async () => {
     if (!flowRef.current) return;
@@ -77,7 +121,17 @@ function Inner({ json, search, showPaths }, ref) {
         panOnDrag={false}
       >
         <Background />
-        <Controls showInteractive={false} />
+        <Controls showInteractive={false} showFitView={true} showZoom={true}>
+          <ControlButton onClick={toggleFullscreen} title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              {isFullscreen ? (
+                <path d="M5.5 2.5h-3v3h-1v-4h4v1zM10.5 2.5v-1h4v4h-1v-3h-3zM2.5 10.5h1v3h3v1h-4v-4zM13.5 10.5v3h-3v1h4v-4h-1z"/>
+              ) : (
+                <path d="M2.5 2.5h3v-1h-4v4h1v-3zM10.5 2.5v-1h4v4h-1v-3h-3zM2.5 10.5v3h-3v-4h1v3h2zM13.5 10.5v3h-3v1h4v-4h-1z"/>
+              )}
+            </svg>
+          </ControlButton>
+        </Controls>
       </ReactFlow>
       <div style={{ position: "absolute", top: 10, right: 10, fontSize: 12 }}>
         {search?.trim() ? (matchedNode ? "Match found" : "No match found") : ""}

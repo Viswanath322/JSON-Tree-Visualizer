@@ -15,9 +15,6 @@ export default function JsonInput({ value, onChange, onVisualize, error }) {
       </div>
       <div style={{ display: "flex", gap: 8 }}>
         <button className="btn" onClick={onVisualize}>Visualize</button>
-        <button className="btn" onClick={() => {
-          try { onChange(JSON.stringify(JSON.parse(value), null, 2)); } catch {}
-        }}>Format</button>
       </div>
     </div>
   );
